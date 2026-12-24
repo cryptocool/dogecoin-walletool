@@ -31,7 +31,9 @@ def main():
             addr_tuples.append((address, uncompressed, privkey))
     for address, uncompressed, privkey in addr_tuples:
         if args.show_private:
-            print(address, uncompressed, privkey)
+            # encrypted keys (ckey) have no recoverable private key; print a
+            # placeholder so the column stays aligned instead of failing.
+            print(address, uncompressed, privkey if privkey else '-')
         else:
             print(address)
             print(uncompressed)
