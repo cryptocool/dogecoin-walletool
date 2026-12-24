@@ -2,6 +2,8 @@
 
 import binascii
 import hashlib
+import socket
+from binascii import hexlify
 
 from walletool.bc_data_stream import BCDataStream
 from walletool.utils import privkey_to_secret, secret_to_asecret, public_key_to_bc_address, b58_chars, p
@@ -121,6 +123,14 @@ def to_address(b, version):
     return encode(data)
 
 
+def _all_subclasses(cls):
+    """Yield every subclass of cls, at any depth, so item types registered on
+    grandchildren (e.g. CKeyWalletItem below KeyWalletItem) are found too."""
+    for sub in cls.__subclasses__():
+        yield sub
+        yield from _all_subclasses(sub)
+
+
 class WalletItem:
     item_type = None
 
@@ -210,7 +220,7 @@ class WalletItem:
             data['nDerivationIterations'] = vds.read_uint32()
             data['otherParams'] = vds.read_string()
 
-        for item_cls in cls.__subclasses__():
+        for item_cls in _all_subclasses(cls):
             if item_cls.item_type == type:
                 break
         else:
@@ -232,9 +242,19 @@ class KeyWalletItem(WalletItem):
         return to_address(hash160(pubkey), v)
         
     def get_private_key(self, version):
+        if 'private_key' not in self.data:
+            return None
         secret = privkey_to_secret(self.data['private_key'])
         asecret = secret_to_asecret(secret, version=version)
         return asecret
+
+
+class CKeyWalletItem(KeyWalletItem):
+    """An encrypted key ('ckey'): the public key is in the clear, the private
+    key is AES-encrypted with the wallet's master key.  Addresses can still be
+    derived from the public key, but the private key cannot be shown without
+    the passphrase (no decryption is implemented here)."""
+    item_type = 'ckey'
 
 
 def parse_wallet_dict(wallet_dict):
