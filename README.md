@@ -1,7 +1,9 @@
 doge walletool ~ a tool for reading dogecoin wallet.dat files
 ==============================================================
 
-Tool is forked from akx/walletool to read dogecoin-qt wallet.dat files.  It lists all compressed and uncompressed public keys to check the balance against [dogechain.info](https://www.dogechain.info/ "dogechain.info") API.  If a balance is found use the `-p Y` option on wt_extract_keys.py to show the private key.
+Tool is forked from  jeremy-wilder/dogecoin-walletool to read dogecoin-qt wallet.dat files.  
+It lists all compressed and uncompressed public addresses to check the balance against [dogechain.info](https://www.dogechain.info/ "dogechain.info") API. 
+If a balance is found use the `-p Y` option on wt_extract_keys.py to show the private key. This only works on UNencrypted wallet files.
 
 **doge welcome** - DHYPo1kHGxpAQBcPnsD3MZEr2NT399WwUC
 
@@ -29,7 +31,7 @@ Extracting public & private keys from Dogecoin-QT wallets
 Checking Dogecoin-QT wallet balances
 ------------------------------------
 
-* Run `python wt_extract_keys.py -d wallet.dat > public_keys.dat`
-* Run `python check_dogechain.py public_keys.dat > balance.dat`
+* Run `python wt_extract_keys.py -d wallet.dat > addresses`
+* Run `python check_dogechain.py addresses > balance`
 
 
